@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>电影工业演变可视化</title>
+    <!-- 引入样式表 -->
+    <link rel="stylesheet" href="style_updated_v5.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.css">
+    <!-- 引入 D3.js (v7) -->
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+</head>
+
+<body>
+
+    <div class="container">
+        <header>
+            <h1>🎬 电影投资人决策参谋：行业演变与商业潜力全景分析</h1>
+            <p>数据来源: TMDB 5000 Movies Dataset</p>
+        </header>
+        <script src="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.js"></script>
+        <div class="swiper-container">
+            <div class="swiper">
+                <div class="swiper-wrapper"></div>
+            </div>
+        </div>
+
+        <!-- 图表 1：散点图 + 交互图例区域 -->
+        <div class="chart-section">
+
+            <div class="chart-header">
+                <h2>💰 预算 vs 票房 (Budget vs Revenue)</h2>
+
+                <div class="right-controls">
+                    <div class="scatter-controls">
+                        <select id="scatter-view" title="切换视图">
+                            <option value="points" selected>散点</option>
+                            <option value="density_points">密度 + 散点</option>
+                            <option value="density_only">仅密度</option>
+                            <option value="binned_only">聚合网格</option>
+                        </select>
+                        <button id="reset-zoom" title="重置缩放">重置缩放</button>
+                        <span class="hint">滚轮缩放 · Shift+拖拽平移 · 双击重置</span>
+                    </div>
+
+                    <div class="search-container">
+                        <input type="text" id="search-input" placeholder="输入电影名...">
+                        <button id="search-btn">搜索</button>
+                        <button id="reset-btn">重置</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 修改：这里是一个 Flex 容器，包含左侧图表和右侧图例 -->
+            <div id="scatter-container-flex">
+                <div id="scatter-chart-area"></div>
+                <div id="scatter-legend-area"></div>
+            </div>
+        </div>
+
+
+        <div class="chart-section">
+            <div class="chart-header">
+                <h2>电影类型ROI趋势图（支持不同预算类别） ROI=票房/预算</h2>
+                <div class="right-controls">
+                    <span class="hint">选取范围进行数据分析</span>
+                </div>
+            </div>
+
+            <div id="sunburst-container">
+                <div id="chart-sunburst"></div>
+
+                <!-- 中心信息面板（由 JS 更新） -->
+                <div id="sunburst-info" class="sunburst-overlay">
+                    <h3 id="sb-title">All Movies</h3>
+                    <p id="sb-stats">Select a slice</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 图表 3：河流图 (原位置，现在独占一行) -->
+        <div class="chart-section">
+            <h2>电影类型数量演变趋势</h2>
+            <div id="chart-3"></div>
+        </div>
+
+        <!-- 图表 4：投资潜力雷达图 -->
+        <div class="chart-section" id="radar-section">
+            <h2>🎯 核心类型投资潜力对比 (Radar Chart)</h2>
+            <div id="radar-container-flex"
+                style="display:flex; justify-content:center; align-items:center; gap:30px; flex-wrap:wrap;">
+                <div id="chart-radar"></div>
+                <!-- 预留雷达图分析说明或动态图例 -->
+                <div id="radar-legend" style="width:280px; font-size:13px; color:#aaa; line-height:1.6;">
+                    <p style="color:#ffcc00; font-weight:bold; margin-bottom:8px;">维度说明：</p>
+                    <ul style="padding-left:20px; margin:0;">
+                        <li><strong>收益天花板</strong>: 该类型作品的最高票房表现</li>
+                        <li><strong>投资回报率</strong>: 整体平均 Revenue / Budget 指标</li>
+                        <li><strong>市场成熟度</strong>: 数据集中该类型影片的分布数量</li>
+                        <li><strong>抗风险能力</strong>: 票房大于预算的影片占比</li>
+                        <li><strong>口碑/热度</strong>: 观众平均评分 (Vote Average)</li>
+                    </ul>
+                    <div id="radar-genre-colors"
+                        style="margin-top: 15px; display: flex; flex-direction: column; gap: 8px;"></div>
+                </div>
+
+                <!-- 投资人指数展示区 -->
+                <div id="investor-index-container"
+                    style="margin-top: 15px; border-top: 1px solid #333; padding-top: 15px;">
+                    <div style="font-size: 14px; color: #888; margin-bottom: 15px;">
+                        <span style="color: #ffcc00; font-weight: bold;">投资人指数 (Investor Index)</span>
+                        <span style="font-size: 12px; margin-left:10px;">公式: 收益*15% + ROI*35% + 成熟度*10% + 抗风险*30% +
+                            口碑*10%</span>
+                    </div>
+                    <div id="investor-scores" style="display: flex; gap: 20px; flex-wrap: wrap;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 浮动状态条 -->
+    <div id="floating-indicator" class="floating-selection">
+        <div style="font-size:10px; color:#888; text-transform:uppercase; letter-spacing:1px; margin-bottom:4px;">
+            Selection State</div>
+        <div id="fi-genres" style="display:flex; flex-direction:column; align-items:flex-start; gap:8px;">
+            <span style="color:#666; font-style:italic;">请在图表中选择电影类型...</span>
+        </div>
+    </div>
+
+    <!-- 页面底部交互注释 -->
+    <div
+        style="text-align: center; padding: 20px; color: #666; font-size: 14px; border-top: 1px solid #333; margin-top: 20px;">
+        <p>💡 <strong>提示：</strong> 点击上方“散点图”或“河流图”的图例，即可在雷达图中对比不同电影类型的投资潜力。</p>
+    </div>
+
+    <!-- 引入我们的 JS 代码 -->
+    <script src="script_updated_v5.js"></script>
+</body>
+
+</html>
