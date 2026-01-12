@@ -1,3 +1,4 @@
+注：海报墙功能需下载Release中的posters文件夹
 # 电影投资人决策参谋 (Movie Investor Decision Support)
 
 ## 📖 项目简介
@@ -67,3 +68,4 @@
 
 ## 📁 数据来源
 - TMDB 5000 Movies Dataset
+
